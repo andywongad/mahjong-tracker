@@ -357,3 +357,25 @@ describe('patterns and signature hands', () => {
     expect(result.players[0].signatureHand?.isLimit).toBe(true);
   });
 });
+
+describe('winnings by self pick', () => {
+  it('splits what a player collected between self picks and discards', () => {
+    // Our table: a 5 faan self pick collects 2 x 5 from each of three = 30;
+    // a 4 faan discard win collects 2 x 4 + 4 + 4 = 16.
+    const result = stats(game([ziMo(0, 5), ceotCung(0, 1, 4), ziMo(2, 3)]));
+    expect(result.players[0]).toMatchObject({
+      ziMo: 1,
+      ziMoPoints: 30,
+      discardWins: 1,
+      discardWinPoints: 16,
+    });
+    expect(result.players[2].ziMoPoints).toBe(18);
+    expect(result.players[1].ziMoPoints).toBe(0);
+  });
+
+  it('counts extra faan past the cap', () => {
+    const rules = { ...OUR_TABLE, extraPastCap: true };
+    const hand: Hand = { type: 'zi_mo', winnerSeat: 3, faan: 13, extraFaan: 4 };
+    expect(stats(game([hand], rules)).players[3].ziMoPoints).toBe(102);
+  });
+});

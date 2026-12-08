@@ -2,6 +2,7 @@
 
 import {
   adjustmentFrom,
+  extraFaanFrom,
   liabilityFrom,
   type LiabilityColumns,
 } from './handRow';
@@ -57,6 +58,7 @@ function toHand(row: HandRow): Hand {
         discarderSeat: row.discarder_seat as 0 | 1 | 2 | 3,
         faan: row.faan ?? 0,
         isLimit: row.is_limit ?? false,
+        extraFaan: extraFaanFrom(row),
         patterns: row.patterns ?? undefined,
         tiles: row.tiles ?? undefined,
         liability: liabilityFrom(row),
@@ -68,6 +70,7 @@ function toHand(row: HandRow): Hand {
         winnerSeat: row.winner_seat as 0 | 1 | 2 | 3,
         faan: row.faan ?? 0,
         isLimit: row.is_limit ?? false,
+        extraFaan: extraFaanFrom(row),
         patterns: row.patterns ?? undefined,
         tiles: row.tiles ?? undefined,
         liability: liabilityFrom(row),

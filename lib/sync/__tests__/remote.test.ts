@@ -26,7 +26,7 @@ const hands: Record<string, HandRecord> = {
 };
 
 /** Columns the table declares not null, so a null here is a rejected row. */
-const NOT_NULL = ['id', 'game_id', 'seq', 'type', 'is_limit'] as const;
+const NOT_NULL = ['id', 'game_id', 'seq', 'type', 'is_limit', 'extra_faan'] as const;
 
 describe('the columns a hand is written to', () => {
   for (const [name, hand] of Object.entries(hands)) {

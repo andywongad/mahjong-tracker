@@ -249,3 +249,40 @@ describe('editing a hand', () => {
     expect(onSave).toHaveBeenCalledWith({ type: 'draw' });
   });
 });
+
+describe('extra faan past the cap', () => {
+  const withExtras: GameRecord = {
+    ...GAME,
+    rules: { ...OUR_TABLE, preset: 'custom', extraPastCap: true },
+  };
+
+  async function selfPick(user: ReturnType<typeof userEvent.setup>, faan: string) {
+    await user.click(step(/who won/i).getByRole('button', { name: /Player A/ }));
+    await user.click(step(/how did they win/i).getByRole('button', { name: /Zi Mo/ }));
+    await user.click(step(/how many faan/i).getByRole('button', { name: faan }));
+  }
+
+  it('offers extras only once the hand reaches the cap', async () => {
+    const { user } = setup({ game: withExtras });
+    await selfPick(user, '12');
+    expect(screen.queryByRole('button', { name: /increase extra faan/i })).toBeNull();
+    await user.click(step(/how many faan/i).getByRole('button', { name: '13' }));
+    expect(screen.getByRole('button', { name: /increase extra faan/i })).toBeTruthy();
+  });
+
+  it('saves a max hand with extras on top', async () => {
+    const { onSave, user } = setup({ game: withExtras });
+    await selfPick(user, '13');
+    const plus = screen.getByRole('button', { name: /increase extra faan/i });
+    for (let i = 0; i < 4; i += 1) await user.click(plus);
+    expect(screen.getByText(/pays as 17 faan/i)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /save hand 1/i }));
+    expect(onSave.mock.calls[0][0]).toMatchObject({ faan: 13, extraFaan: 4 });
+  });
+
+  it('never offers extras when the table does not play them', async () => {
+    const { user } = setup();
+    await selfPick(user, '13');
+    expect(screen.queryByRole('button', { name: /increase extra faan/i })).toBeNull();
+  });
+});

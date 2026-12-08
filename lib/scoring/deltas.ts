@@ -1,4 +1,4 @@
-import { effectiveFaan, unitFor } from '@/lib/rules/curve';
+import { unitForHand } from '@/lib/rules/curve';
 import {
   liabilityWithDiscarderFor,
   type Rules,
@@ -121,7 +121,7 @@ export function deltas(hand: Hand, rules: Rules, dealerSeat?: Seat): Deltas {
         throw new ScoringError('A player cannot deal in to their own win');
       }
 
-      const unit = unitFor(effectiveFaan(hand, rules), rules);
+      const unit = unitForHand(hand, rules);
       const winner = hand.winnerSeat;
       let collected = 0;
 

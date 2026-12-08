@@ -12,6 +12,12 @@ export interface LiabilityColumns {
   liable_seat?: number | null;
   liability_reason?: string | null;
   adjustment?: { amounts: number[]; note?: string } | null;
+  extra_faan?: number | null;
+}
+
+/** Faan counted past the cap, or nothing. 0 and absent read the same. */
+export function extraFaanFrom(row: LiabilityColumns): number | undefined {
+  return row.extra_faan && row.extra_faan > 0 ? row.extra_faan : undefined;
 }
 
 /** Who paid for the table on this hand, if anybody did. */

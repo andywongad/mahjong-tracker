@@ -8,6 +8,12 @@ export interface PlayerStats {
   wins: number;
   /** Hands won self drawn. */
   ziMo: number;
+  /** Points collected on self drawn wins, after any dealer bonus. */
+  ziMoPoints: number;
+  /** Hands won off somebody else's discard. */
+  discardWins: number;
+  /** Points collected on wins off a discard. */
+  discardWinPoints: number;
   /** Hands where this player dealt in, i.e. discarded the winning tile. */
   ceotCung: number;
   /** False declarations made by this player. */
@@ -313,6 +319,9 @@ export function stats(game: GameRules): StatsResult {
     ceotCung: 0,
     zaaWu: 0,
     baau: 0,
+    ziMoPoints: 0,
+    discardWins: 0,
+    discardWinPoints: 0,
     biggestHand: 0,
     score: scores[seat],
     winsByFaan: emptyFaanTally(values),
@@ -378,6 +387,8 @@ export function stats(game: GameRules): StatsResult {
     switch (hand.type) {
       case 'ceot_cung':
         players[hand.winnerSeat].wins += 1;
+        players[hand.winnerSeat].discardWins += 1;
+        players[hand.winnerSeat].discardWinPoints += row.deltas[hand.winnerSeat];
         tally(players[hand.winnerSeat].winsByFaan, hand.faan);
         players[hand.discarderSeat].ceotCung += 1;
         tally(players[hand.discarderSeat].dealtInByFaan, hand.faan);
@@ -392,6 +403,7 @@ export function stats(game: GameRules): StatsResult {
       case 'zi_mo':
         players[hand.winnerSeat].wins += 1;
         players[hand.winnerSeat].ziMo += 1;
+        players[hand.winnerSeat].ziMoPoints += row.deltas[hand.winnerSeat];
         tally(players[hand.winnerSeat].winsByFaan, hand.faan);
         recordWin(players[hand.winnerSeat], hand, row.dealerSeat);
         break;

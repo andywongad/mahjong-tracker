@@ -438,6 +438,13 @@ export function RulesSheet({
             onChange={(limitPaysCap) => edit({ limitPaysCap })}
           />
 
+          <ToggleRow
+            label="Extra faan past the cap"
+            hint={`On: a ${rules.faanCap} faan hand can add faan on top, like flowers, and is paid at the total`}
+            checked={Boolean(rules.extraPastCap)}
+            onChange={(on) => edit({ extraPastCap: on || undefined })}
+          />
+
           <NumberRow
             size="md"
             label="Dealer bonus"

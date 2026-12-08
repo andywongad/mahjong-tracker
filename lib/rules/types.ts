@@ -21,6 +21,12 @@ export interface Rules {
   faanCap: number;
   /** A hand flagged as a limit hand pays the cap whatever its own faan. */
   limitPaysCap: boolean;
+  /**
+   * A hand at the cap can carry extra faan on top of it - flowers on a limit
+   * hand, or anything else the table counts - and is paid at the total.
+   * Absent on every preset and on every game saved before it existed.
+   */
+  extraPastCap?: boolean;
   curve: CurveKind;
   /** faan to unit, used when curve is custom. */
   customCurve?: Record<number, number>;
@@ -206,6 +212,7 @@ const SCORING_FIELDS: (keyof Rules)[] = [
   'minFaan',
   'faanCap',
   'limitPaysCap',
+  'extraPastCap',
   'curve',
   'customCurve',
   'selfDrawEachMult',
@@ -233,9 +240,11 @@ const SCORING_FIELDS: (keyof Rules)[] = [
  * Nothing on disk is touched and nothing a table already played changes.
  */
 function withLiabilityDefaults(rules: Rules): Rules {
-  if (rules.liabilityWithDiscarder !== undefined) return rules;
+  // Off and never asked are the same rules, so neither reads as Custom.
+  const extras = rules.extraPastCap ? rules : { ...rules, extraPastCap: undefined };
+  if (extras.liabilityWithDiscarder !== undefined) return extras;
   return {
-    ...rules,
+    ...extras,
     liabilityWithDiscarder: DEFAULT_LIABILITY_WITH_DISCARDER,
   };
 }

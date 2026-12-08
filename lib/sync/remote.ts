@@ -14,7 +14,7 @@
  * what the hand list should be, and a diff here would be a second place for
  * that decision to live.
  */
-import { adjustmentFrom, liabilityFrom } from '@/lib/supabase/handRow';
+import { adjustmentFrom, extraFaanFrom, liabilityFrom } from '@/lib/supabase/handRow';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Hand, PlayerNames, Seat } from '@/lib/scoring';
 import type { GameRecord, HandRecord } from '@/lib/game/types';
@@ -48,6 +48,7 @@ interface HandRow {
   liable_seat?: number | null;
   liability_reason?: string | null;
   adjustment?: { amounts: number[]; note?: string } | null;
+  extra_faan?: number | null;
   tiles: string[] | null;
 }
 
@@ -61,6 +62,7 @@ function toHand(row: HandRow): Hand {
         discarderSeat: row.discarder_seat as Seat,
         faan: row.faan ?? 0,
         isLimit: row.is_limit ?? false,
+        extraFaan: extraFaanFrom(row),
         patterns: row.patterns ?? undefined,
         tiles: row.tiles ?? undefined,
         liability: liabilityFrom(row),
@@ -72,6 +74,7 @@ function toHand(row: HandRow): Hand {
         winnerSeat: row.winner_seat as Seat,
         faan: row.faan ?? 0,
         isLimit: row.is_limit ?? false,
+        extraFaan: extraFaanFrom(row),
         patterns: row.patterns ?? undefined,
         tiles: row.tiles ?? undefined,
         liability: liabilityFrom(row),
@@ -105,6 +108,8 @@ export function toRow(gameId: string, hand: HandRecord) {
     // explicit null defeats a default rather than falling back to it. A draw
     // and a false win are not limit hands, so false is also the true answer.
     is_limit: win ? (hand.isLimit ?? false) : false,
+    // Not nullable either, for the same reason.
+    extra_faan: win ? (hand.extraFaan ?? 0) : 0,
     patterns: win ? (hand.patterns ?? null) : null,
     tiles: win ? (hand.tiles ?? null) : null,
     // Null rather than omitted: a push replaces a game's hands wholesale, so
@@ -140,7 +145,7 @@ export function supabaseGames(
       const { data: hands, error: handsError } = await client
         .from('hands')
         .select(
-          'id, game_id, seq, type, winner_seat, discarder_seat, offender_seat, faan, patterns, is_limit, tiles, recorded_at, liable_seat, liability_reason, adjustment',
+          'id, game_id, seq, type, winner_seat, discarder_seat, offender_seat, faan, patterns, is_limit, tiles, recorded_at, liable_seat, liability_reason, adjustment, extra_faan',
         )
         .in(
           'game_id',

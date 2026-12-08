@@ -15,14 +15,20 @@ export function describeHand(
 ): string {
   switch (hand.type) {
     case 'ceot_cung':
-      return `${players[hand.winnerSeat]} won ${hand.faan} faan off ${players[hand.discarderSeat]}`;
+      return `${players[hand.winnerSeat]} won ${faanText(hand)} off ${players[hand.discarderSeat]}`;
     case 'zi_mo':
-      return `${players[hand.winnerSeat]} won by ${termForHandType('zi_mo').roman}, ${hand.faan} faan`;
+      return `${players[hand.winnerSeat]} won by ${termForHandType('zi_mo').roman}, ${faanText(hand)}`;
     case 'zaa_wu':
       return `${players[hand.offenderSeat]} called a false win`;
     case 'draw':
       return 'Nobody won';
   }
+}
+
+/** "13 faan", or "13 + 4 faan" when extras were counted past the cap. */
+function faanText(hand: { faan: number; extraFaan?: number }): string {
+  const extra = hand.extraFaan ?? 0;
+  return extra > 0 ? `${hand.faan} + ${extra} faan` : `${hand.faan} faan`;
 }
 
 /**

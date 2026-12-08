@@ -10,8 +10,14 @@ const DOUBLING_MAX = Math.max(...Object.keys(DOUBLING_CURVE).map(Number));
  * above the table.
  */
 export function unitFor(faan: number, rules: Rules): number {
-  const clamped = Math.max(0, Math.min(Math.trunc(faan), rules.faanCap));
+  return unitAt(Math.max(0, Math.min(Math.trunc(faan), rules.faanCap)), rules);
+}
 
+/**
+ * Payment unit for a faan that has already been settled, which may sit above
+ * the cap when the table counts extra faan past it.
+ */
+function unitAt(clamped: number, rules: Rules): number {
   switch (rules.curve) {
     case 'linear':
       return clamped;
@@ -25,6 +31,13 @@ export function unitFor(faan: number, rules: Rules): number {
     case 'custom': {
       const table = rules.customCurve ?? {};
       if (table[clamped] !== undefined) return table[clamped];
+      // Past the cap, a table nobody wrote rows for keeps climbing by its
+      // last step, so an extra faan is never worth nothing.
+      if (clamped > rules.faanCap) {
+        const top = unitAt(rules.faanCap, rules);
+        const step = Math.max(1, top - unitAt(rules.faanCap - 1, rules));
+        return top + step * (clamped - rules.faanCap);
+      }
       // Fall back to the nearest lower entry, then to the faan itself.
       for (let faanBelow = clamped - 1; faanBelow >= 0; faanBelow -= 1) {
         if (table[faanBelow] !== undefined) return table[faanBelow];
@@ -48,6 +61,37 @@ export function effectiveFaan(
 ): number {
   if (hand.isLimit && rules.limitPaysCap) return rules.faanCap;
   return Math.max(0, Math.min(Math.trunc(hand.faan), rules.faanCap));
+}
+
+/**
+ * Extra faan a hand carries past the cap, counted only where the table plays
+ * that way and only once the hand has reached the cap. Below it, a bigger
+ * hand is just a bigger number on the picker.
+ */
+export function extraFaanFor(
+  hand: { faan: number; isLimit?: boolean; extraFaan?: number },
+  rules: Rules,
+): number {
+  if (!rules.extraPastCap) return 0;
+  const extra = Math.trunc(hand.extraFaan ?? 0);
+  if (extra <= 0) return 0;
+  return effectiveFaan(hand, rules) === rules.faanCap ? extra : 0;
+}
+
+/** The faan a hand is paid at, extras past the cap included. */
+export function paidFaan(
+  hand: { faan: number; isLimit?: boolean; extraFaan?: number },
+  rules: Rules,
+): number {
+  return effectiveFaan(hand, rules) + extraFaanFor(hand, rules);
+}
+
+/** Payment unit for a whole hand, extras past the cap included. */
+export function unitForHand(
+  hand: { faan: number; isLimit?: boolean; extraFaan?: number },
+  rules: Rules,
+): number {
+  return unitAt(paidFaan(hand, rules), rules);
 }
 
 /**

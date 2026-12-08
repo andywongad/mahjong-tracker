@@ -96,6 +96,11 @@ export type Hand =
       faan: number;
       /** Flagged as a limit hand, which may pay the cap. */
       isLimit?: boolean;
+      /**
+       * Faan counted on top of the cap - flowers on a limit hand, say - when
+       * the table plays extras past the cap. Ignored below the cap.
+       */
+      extraFaan?: number;
       /** Patterns chosen in the hand builder, absent when faan was tapped in. */
       patterns?: HandPattern[];
       /** The tiles tapped into the scorer, in the order they were tapped. */
@@ -110,6 +115,7 @@ export type Hand =
       winnerSeat: Seat;
       faan: number;
       isLimit?: boolean;
+      extraFaan?: number;
       patterns?: HandPattern[];
       tiles?: string[];
       liability?: Liability;

@@ -17,6 +17,8 @@ import {
   type Seat,
 } from '@/lib/scoring';
 import type { Rules } from '@/lib/rules/types';
+import { effectiveFaan } from '@/lib/rules/curve';
+import { NumberRow } from '@/components/ui/NumberRow';
 import type { TileKey } from '@/lib/tiles';
 import type { GameRecord } from '@/lib/game/types';
 import { SEAT_WINDS, seatSolid } from '@/lib/game/seats';
@@ -46,6 +48,8 @@ interface Draft {
   offenderSeat: Seat | null;
   faan: number | null;
   isLimit?: boolean;
+  /** Faan counted past the cap, where the table plays that way. */
+  extraFaan?: number;
   patterns?: HandPattern[];
   /** The tiles tapped into the scorer, kept so an edit reopens them. */
   tiles?: TileKey[];
@@ -73,6 +77,7 @@ function draftFromHand(hand: Hand): Draft {
         offenderSeat: null,
         faan: hand.faan,
         isLimit: hand.isLimit,
+        extraFaan: hand.extraFaan,
         patterns: hand.patterns,
         tiles: hand.tiles as TileKey[] | undefined,
         liability: hand.liability,
@@ -86,6 +91,7 @@ function draftFromHand(hand: Hand): Draft {
         offenderSeat: null,
         faan: hand.faan,
         isLimit: hand.isLimit,
+        extraFaan: hand.extraFaan,
         patterns: hand.patterns,
         tiles: hand.tiles as TileKey[] | undefined,
         liability: hand.liability,
@@ -103,6 +109,18 @@ function draftFromHand(hand: Hand): Draft {
   }
 }
 
+/** Whether a draft has reached the cap, where extras past it start to count. */
+function atCap(draft: Draft, rules: Rules): boolean {
+  if (draft.faan == null) return false;
+  return effectiveFaan({ faan: draft.faan, isLimit: draft.isLimit }, rules) === rules.faanCap;
+}
+
+/** Extras worth saving: only under the rule, only at the cap, never zero. */
+function extraFor(draft: Draft, rules: Rules): number | undefined {
+  if (!rules.extraPastCap || !atCap(draft, rules)) return undefined;
+  return draft.extraFaan && draft.extraFaan > 0 ? draft.extraFaan : undefined;
+}
+
 function toHand(draft: Draft, rules: Rules): Hand | null {
   if (!isCompleteHand(draft, rules)) return null;
   switch (draft.type) {
@@ -113,6 +131,7 @@ function toHand(draft: Draft, rules: Rules): Hand | null {
         discarderSeat: draft.discarderSeat as Seat,
         faan: draft.faan as number,
         isLimit: draft.isLimit,
+        extraFaan: extraFor(draft, rules),
         patterns: draft.patterns,
         tiles: draft.tiles,
         liability: draft.liability,
@@ -124,6 +143,7 @@ function toHand(draft: Draft, rules: Rules): Hand | null {
         winnerSeat: draft.winnerSeat as Seat,
         faan: draft.faan as number,
         isLimit: draft.isLimit,
+        extraFaan: extraFor(draft, rules),
         patterns: draft.patterns,
         tiles: draft.tiles,
         liability: draft.liability,
@@ -225,6 +245,7 @@ export function RecordHandSheet({
           type,
           winnerSeat: current.winnerSeat ?? presetSeat ?? null,
           faan: built ? null : current.faan,
+          extraFaan: built ? undefined : current.extraFaan,
           // Who paid for the table is asked before this question is, so a
           // reset here would quietly throw away an answer already given.
           // It survives the switch because it is still true either way: the
@@ -572,6 +593,11 @@ export function RecordHandSheet({
                         patterns: undefined,
                         isLimit: false,
                         tiles: undefined,
+                        // Extras only mean anything on top of the cap.
+                        extraFaan:
+                          faan === game.rules.faanCap
+                            ? current.extraFaan
+                            : undefined,
                       }))
                     }
                   >
@@ -581,6 +607,26 @@ export function RecordHandSheet({
                   </TileChoice>
                 ))}
               </div>
+              {game.rules.extraPastCap && atCap(draft, game.rules) && (
+                <NumberRow
+                  size="md"
+                  label="Extra faan past the cap"
+                  hint={
+                    draft.extraFaan
+                      ? `Pays as ${game.rules.faanCap + draft.extraFaan} faan`
+                      : 'Flowers or anything else your table counts on top'
+                  }
+                  value={draft.extraFaan ?? 0}
+                  min={0}
+                  max={20}
+                  onChange={(extraFaan) =>
+                    setDraft((current) => ({
+                      ...current,
+                      extraFaan: extraFaan > 0 ? extraFaan : undefined,
+                    }))
+                  }
+                />
+              )}
             </Step>
           )}
 

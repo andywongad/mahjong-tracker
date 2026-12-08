@@ -229,6 +229,8 @@ export function StatsScreen({ gameId }: { gameId: string }) {
 
         <FormSection players={summary.players} />
 
+        <WinningsSection players={summary.players} />
+
         <PatternSection players={summary.players} />
 
         <section className="flex flex-col gap-2">
@@ -309,6 +311,99 @@ function Audit({
         </>
       )}
     </p>
+  );
+}
+
+/**
+ * What each player took home by drawing their own tile, beside what they
+ * took off other people's discards. The count alone hides it: one self
+ * picked limit hand outweighs a night of small discard wins.
+ */
+function WinningsSection({ players }: { players: PlayerStats[] }) {
+  const headCell = 'px-2 py-2 text-right text-xs font-semibold whitespace-nowrap';
+  const total = (pick: (player: PlayerStats) => number) =>
+    players.reduce((sum, player) => sum + pick(player), 0);
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-lg font-bold">
+        Winnings by <Term id="zi_mo" />
+      </h2>
+      <div className="tile overflow-x-auto">
+        <table className="w-full text-sm">
+          <caption className="sr-only">
+            Points won on self picks and off discards, by player
+          </caption>
+          <thead>
+            <tr style={{ color: 'var(--muted)' }}>
+              <th scope="col" className="px-3 py-2 text-left text-xs font-semibold">
+                Player
+              </th>
+              <th scope="col" className={headCell}>
+                <TermStack id="zi_mo" />
+              </th>
+              <th scope="col" className={headCell}>
+                Points
+              </th>
+              <th scope="col" className={headCell}>
+                Off a discard
+              </th>
+              <th scope="col" className={`${headCell} pr-3`}>
+                Points
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {players.map((player) => (
+              <tr key={player.seat} style={{ borderTop: '1px solid var(--line)' }}>
+                <th
+                  scope="row"
+                  className="px-3 py-2 text-left font-normal whitespace-nowrap"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ background: seatColor(player.seat) }}
+                    />
+                    <span className="font-semibold">{player.name}</span>
+                  </span>
+                </th>
+                <td className="tnum px-2 py-2 text-right">{player.ziMo}</td>
+                <td className="tnum px-2 py-2 text-right font-bold">
+                  {player.ziMo > 0 ? player.ziMoPoints : '·'}
+                </td>
+                <td className="tnum px-2 py-2 text-right">
+                  {player.discardWins}
+                </td>
+                <td className="tnum px-3 py-2 text-right">
+                  {player.discardWins > 0 ? player.discardWinPoints : '·'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr style={{ borderTop: '1px solid var(--line-strong)' }}>
+              <td className="px-3 py-2 text-xs font-semibold" style={{ color: 'var(--muted)' }}>
+                All
+              </td>
+              <td className="tnum px-2 py-2 text-right font-semibold">
+                {total((player) => player.ziMo)}
+              </td>
+              <td className="tnum px-2 py-2 text-right font-bold">
+                {total((player) => player.ziMoPoints)}
+              </td>
+              <td className="tnum px-2 py-2 text-right font-semibold">
+                {total((player) => player.discardWins)}
+              </td>
+              <td className="tnum px-3 py-2 text-right font-semibold">
+                {total((player) => player.discardWinPoints)}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
   );
 }
 
