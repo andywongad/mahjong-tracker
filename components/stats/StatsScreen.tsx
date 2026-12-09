@@ -315,9 +315,8 @@ function Audit({
 }
 
 /**
- * What each player took home by drawing their own tile, beside what they
- * took off other people's discards. The count alone hides it: one self
- * picked limit hand outweighs a night of small discard wins.
+ * What each player took home by drawing their own tile. The count alone
+ * hides it: one self picked limit hand outweighs a night of small ones.
  */
 function WinningsSection({ players }: { players: PlayerStats[] }) {
   const headCell = 'px-2 py-2 text-right text-xs font-semibold whitespace-nowrap';
@@ -332,7 +331,7 @@ function WinningsSection({ players }: { players: PlayerStats[] }) {
       <div className="tile overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">
-            Points won on self picks and off discards, by player
+            Points won on self picks, by player
           </caption>
           <thead>
             <tr style={{ color: 'var(--muted)' }}>
@@ -341,12 +340,6 @@ function WinningsSection({ players }: { players: PlayerStats[] }) {
               </th>
               <th scope="col" className={headCell}>
                 <TermStack id="zi_mo" />
-              </th>
-              <th scope="col" className={headCell}>
-                Points
-              </th>
-              <th scope="col" className={headCell}>
-                Off a discard
               </th>
               <th scope="col" className={`${headCell} pr-3`}>
                 Points
@@ -370,14 +363,8 @@ function WinningsSection({ players }: { players: PlayerStats[] }) {
                   </span>
                 </th>
                 <td className="tnum px-2 py-2 text-right">{player.ziMo}</td>
-                <td className="tnum px-2 py-2 text-right font-bold">
+                <td className="tnum px-3 py-2 text-right font-bold">
                   {player.ziMo > 0 ? player.ziMoPoints : '·'}
-                </td>
-                <td className="tnum px-2 py-2 text-right">
-                  {player.discardWins}
-                </td>
-                <td className="tnum px-3 py-2 text-right">
-                  {player.discardWins > 0 ? player.discardWinPoints : '·'}
                 </td>
               </tr>
             ))}
@@ -390,14 +377,8 @@ function WinningsSection({ players }: { players: PlayerStats[] }) {
               <td className="tnum px-2 py-2 text-right font-semibold">
                 {total((player) => player.ziMo)}
               </td>
-              <td className="tnum px-2 py-2 text-right font-bold">
+              <td className="tnum px-3 py-2 text-right font-bold">
                 {total((player) => player.ziMoPoints)}
-              </td>
-              <td className="tnum px-2 py-2 text-right font-semibold">
-                {total((player) => player.discardWins)}
-              </td>
-              <td className="tnum px-3 py-2 text-right font-semibold">
-                {total((player) => player.discardWinPoints)}
               </td>
             </tr>
           </tfoot>
